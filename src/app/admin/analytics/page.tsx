@@ -166,7 +166,9 @@ export default function AdminAnalyticsPage() {
     }
     loadToday()
     if (!includesToday) return
-    const interval = setInterval(loadToday, 60_000)
+    // Every refresh downloads the whole date range with all line items (about 0.6 MB for 30 days), so check
+    // every 3 minutes and only while the tab is on screen. Coming back to the tab refreshes straight away (below).
+    const interval = setInterval(() => { if (document.visibilityState === 'visible') loadToday() }, 180_000)
     function onFocus() { if (document.visibilityState === 'visible') loadToday() }
     document.addEventListener('visibilitychange', onFocus)
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onFocus) }

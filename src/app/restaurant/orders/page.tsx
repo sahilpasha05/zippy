@@ -12,6 +12,7 @@ import { useNow } from '@/lib/useNow'
 import { DELAYED_AFTER_MIN, DELAYED_MAX_AGE_MIN, delayedMinutes } from '@/lib/delay'
 
 import { stripAddOns } from '@/lib/addOns'
+import { changeTicker, ordersSignature } from '@/lib/orderSync'
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -186,7 +187,10 @@ export default function RestaurantOrdersPage() {
         })
         .subscribe()
 
-      pollId = setInterval(() => { if (idRef.current) loadOrders(idRef.current) }, 30000)
+      // Reloading up to 500 orders every 30 s was most of the app's data use. Ask a tiny question instead and
+      // reload only when the answer changes (see lib/orderSync.ts).
+      const tick = changeTicker(() => ordersSignature(supabase, 'restaurant_id', rest.id), () => loadOrders(rest.id))
+      pollId = setInterval(tick, 30000)
       document.addEventListener('visibilitychange', onVisible)
       window.addEventListener('online', onVisible)
       window.addEventListener('focus', onVisible)

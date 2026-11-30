@@ -10,6 +10,7 @@ import LiveTrackingMap from '@/components/LiveTrackingMap'
 import { cn, toLocalDateInput } from '@/lib/utils'
 import { unlockAudio, startAlarm, stopAlarm } from '@/lib/orderAlarm'
 import TimeAgo from '@/components/TimeAgo'
+import { changeTicker, ordersSignature } from '@/lib/orderSync'
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -206,7 +207,10 @@ export default function StoreSlugOrdersPage() {
         })
         .subscribe()
 
-      pollId = setInterval(() => { if (idRef.current) loadOrders(idRef.current) }, 30000)
+      // Reloading up to 500 orders every 30 s was most of the app's data use. Ask a tiny question instead and
+      // reload only when the answer changes (see lib/orderSync.ts).
+      const tick = changeTicker(() => ordersSignature(supabase, 'store_partner_id', part.id), () => loadOrders(part.id))
+      pollId = setInterval(tick, 30000)
       document.addEventListener('visibilitychange', onVisible)
       window.addEventListener('online', onVisible)
       window.addEventListener('focus', onVisible)

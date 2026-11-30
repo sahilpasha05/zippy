@@ -8,6 +8,7 @@ import DairySidebar from '@/components/dairy/DairySidebar'
 import { cn } from '@/lib/utils'
 import { fetchPartnerOrders } from '@/lib/partnerOrders'
 import TimeAgo from '@/components/TimeAgo'
+import { changeTicker, groceryPartnerSignature } from '@/lib/orderSync'
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -61,10 +62,10 @@ export default function DairyOrdersPage() {
     init()
   }, [slug, loadOrders])
 
-  // Live reload every 30 s
+  // Checks every 30 s, but only reloads the order list when something changed (see lib/orderSync.ts).
   useEffect(() => {
     if (!partner) return
-    const id = setInterval(() => loadOrders(partner.id), 30000)
+    const id = setInterval(changeTicker(() => groceryPartnerSignature(supabase, partner.id), () => loadOrders(partner.id)), 30000)
     return () => clearInterval(id)
   }, [partner, loadOrders])
 
