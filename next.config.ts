@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
     // `unoptimized` itself instead of relying on a global default.
     remotePatterns: [
       { protocol: 'https', hostname: 'wdvonmzfbwnsluaxjptw.supabase.co' },
+      { protocol: 'https', hostname: 'lvbkcfidzrfgnaxcstci.supabase.co' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
   },

@@ -3,24 +3,28 @@
 import { useRef, useState } from 'react'
 import { Upload, X, Loader2, ImageIcon } from 'lucide-react'
 
-// Vercel rejects request bodies over ~4.5 MB (the browser only sees "Failed to
-// fetch"), and phone/camera photos are often bigger. Shrink large images before
-// uploading; small ones and GIFs are sent untouched.
-const SHRINK_ABOVE_BYTES = 2 * 1024 * 1024
-const MAX_SIDE = 1800
+// Every photo is shrunk before it is uploaded. Photos are shown as small cards, and a full-size phone
+// photo (2-4 MB) downloaded by every customer on every visit was what ate the storage bandwidth.
+// Vercel also rejects request bodies over ~4.5 MB. GIFs are sent untouched.
+// The size depends on what the picture is for: covers and banners are wide, logos tiny, dishes in between.
+function maxSideFor(label: string) {
+  if (/cover|banner/i.test(label)) return 1600
+  if (/logo/i.test(label)) return 400
+  return 800
+}
 
-async function shrinkImage(file: File): Promise<File> {
-  if (file.size <= SHRINK_ABOVE_BYTES || file.type === 'image/gif') return file
+async function shrinkImage(file: File, maxSide: number): Promise<File> {
+  if (file.type === 'image/gif') return file
   try {
     const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(bitmap.width * scale)
     canvas.height = Math.round(bitmap.height * scale)
     canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
     // webp keeps transparency (logos); fall back to jpeg where the browser can't encode it.
     for (const type of ['image/webp', 'image/jpeg']) {
-      const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.85))
+      const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.8))
       if (blob && blob.type === type && blob.size < file.size) {
         const name = file.name.replace(/\.[^.]+$/, '') + (type === 'image/webp' ? '.webp' : '.jpg')
         return new File([blob], name, { type })
@@ -44,7 +48,7 @@ export default function ImageUploadField({ label, value, onChange, endpoint = '/
     setError('')
     try {
       const formData = new FormData()
-      formData.append('file', await shrinkImage(file))
+      formData.append('file', await shrinkImage(file, maxSideFor(label)))
       const res = await fetch(endpoint, { method: 'POST', body: formData })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Upload failed')

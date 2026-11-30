@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
   const { error } = await admin.storage
     .from('grocery-images')
-    .upload(path, await file.arrayBuffer(), { contentType: file.type })
+    .upload(path, await file.arrayBuffer(), { contentType: file.type, cacheControl: '31536000' }) // each upload gets a new random name, so browsers can keep it for a year
 
   if (error) return NextResponse.json({ error: error.message }, { status: 502 })
 
