@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Star, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Store, Users, ShoppingBag, BarChart3, Settings, Zap, ChevronRight, Bell, LogOut, Menu, X, Shield, Package, Bike, PlusCircle, Warehouse, ShoppingBasket, ImageIcon, PiggyBank, HandCoins, Milk, Landmark, MapPinned, BookOpen, CupSoda, Activity, Ticket, Car, MapPin, LifeBuoy } from 'lucide-react'
+import { Star, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Store, Users, ShoppingBag, BarChart3, Settings, Zap, ChevronRight, Bell, LogOut, Menu, X, Shield, Package, Bike, PlusCircle, Warehouse, ShoppingBasket, ImageIcon, PiggyBank, HandCoins, Milk, Landmark, MapPinned, BookOpen, CupSoda, Activity, Ticket, Car, MapPin, LifeBuoy, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const supabase = createClient()
@@ -23,6 +23,7 @@ const NAV = [
   { href: '/admin/tickets',      label: 'Support Tickets', icon: LifeBuoy },
   { href: '/admin/vouchers',     label: 'Vouchers',     icon: Ticket },
   { href: '/admin/notifications', label: 'Notifications', icon: Bell },
+  { href: '/admin/app-backend', label: 'App Database', icon: Database },
   { href: '/admin/daybook',      label: 'Day Book',     icon: BookOpen },
   { href: '/admin/cashfree',     label: 'Cashfree Payments', icon: Landmark },
   { href: '/admin/savings',      label: 'Savings & Expenses', icon: PiggyBank },
