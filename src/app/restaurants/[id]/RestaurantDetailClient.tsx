@@ -31,7 +31,7 @@ type Restaurant = {
 
 const PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop'
 
-type MenuItem = { id: string; name: string; desc: string; price: number; image: string; isVeg: boolean; isBestseller: boolean; rating: number }
+type MenuItem = { id: string; name: string; desc: string; price: number; image: string; isVeg: boolean; isBestseller: boolean; isPinned?: boolean; rating: number }
 type MenuSection = { category: string; items: MenuItem[] }
 
 function MenuItemRow({ item, restaurantId, disabled }: { item: MenuItem; restaurantId: string; disabled: boolean }) {
@@ -179,12 +179,14 @@ export default function RestaurantDetailClient() {
           image: (p.image_url as string | null) ?? PLACEHOLDER_IMAGE,
           isVeg: p.is_veg as boolean,
           isBestseller: p.is_bestseller as boolean,
+          isPinned: p.is_pinned === true,
           rating: Number(p.rating ?? 4),
         })
 
         // Items within each category go cheapest first. The Weekend Offer
         // section is left in its own order.
-        const byPrice = (x: MenuItem, y: MenuItem) => x.price - y.price
+        // Dishes the restaurant pinned come first, then cheapest first.
+        const byPrice = (x: MenuItem, y: MenuItem) => Number(!!y.isPinned) - Number(!!x.isPinned) || x.price - y.price
         const sections: MenuSection[] = (cats ?? [])
           .map((c) => {
             const items = (prods ?? []).filter((p) => p.category_id === c.id).map(toMenuItem)
