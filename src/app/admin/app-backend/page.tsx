@@ -203,7 +203,7 @@ export default function AdminAppBackendPage() {
             <p className="text-[14px] font-[700] text-[#111827]">Update notice in the app</p>
             <p className="text-[12px] text-[#6B7280]">
               After you publish a new version on the Play Store, set its number here. Phones on an older version see a window with an <b>Update now</b> button. Leave both empty for no notice.
-              The version number is the one in brackets on the Expo build page, for example <b>1.0.0 (9)</b> means 9.
+              The version number is the one in brackets on the Expo build page, for example <b>1.0.0 (9)</b> means 9. While a newest version is set, signed-in customers on the <b>website</b> also see a once-a-day pop-up with the same message and Play Store button, and it stops for a customer once they tap the button.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-[11.5px] font-[600] text-[#6B7280]">Newest version
