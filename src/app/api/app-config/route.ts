@@ -33,12 +33,23 @@ export async function GET() {
     // table missing or database unreachable: fall back to the website's own settings
   }
 
+  // Update notice for the app: the newest version, the oldest still allowed, and the message. All empty = no notice.
+  let update: { latestVersionCode: number | null; minVersionCode: number | null; message: string | null; storeUrl: string | null } | null = null
+  try {
+    const { data } = await createAdminClient().from('app_releases').select('latest_version_code, min_version_code, message, store_url').eq('platform', 'android').maybeSingle()
+    if (data && (data.latest_version_code || data.min_version_code)) {
+      update = { latestVersionCode: data.latest_version_code, minVersionCode: data.min_version_code, message: data.message, storeUrl: data.store_url }
+    }
+  } catch {
+    // table missing or unreachable: no notice
+  }
+
   const out = chosen ?? { ...fallback, city: undefined, siteUrl: undefined }
   if (!out.supabaseUrl || !out.supabaseAnonKey) {
     return NextResponse.json({ error: 'App config is not set up' }, { status: 503 })
   }
   return NextResponse.json(
-    { supabaseUrl: out.supabaseUrl, supabaseAnonKey: out.supabaseAnonKey, city: out.city ?? null, source: chosen ? 'admin' : 'website', cities },
+    { supabaseUrl: out.supabaseUrl, supabaseAnonKey: out.supabaseAnonKey, city: out.city ?? null, source: chosen ? 'admin' : 'website', cities, update },
     { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' } },
   )
 }

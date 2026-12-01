@@ -23,6 +23,36 @@ export default function AdminAppBackendPage() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [checks, setChecks] = useState<Check[] | null>(null)
 
+  // Update notice shown inside the mobile app (newest / oldest-allowed version code, message, Play Store link).
+  const [rel, setRel] = useState({ latest: '', min: '', message: '', storeUrl: 'https://play.google.com/store/apps/details?id=com.zippy.mobile' })
+  const [relMsg, setRelMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [relBusy, setRelBusy] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/admin/app-release', { cache: 'no-store' })
+      .then((r) => r.json().catch(() => ({})))
+      .then((j) => {
+        const r = j.release
+        if (cancelled || !r) return
+        setRel({ latest: r.latest_version_code?.toString() ?? '', min: r.min_version_code?.toString() ?? '', message: r.message ?? '', storeUrl: r.store_url ?? 'https://play.google.com/store/apps/details?id=com.zippy.mobile' })
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+
+  async function saveRelease() {
+    const force = rel.min.trim() ? `\n\nPhones OLDER than version ${rel.min} will have NO "Later" button: they must update to continue.` : ''
+    if (!window.confirm(`Show an update notice to phones older than version ${rel.latest || '—'}?${force}`)) return
+    setRelBusy(true); setRelMsg(null)
+    const res = await fetch('/api/admin/app-release', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ latestVersionCode: rel.latest.trim() || null, minVersionCode: rel.min.trim() || null, message: rel.message, storeUrl: rel.storeUrl }),
+    })
+    const j = await res.json().catch(() => ({}))
+    setRelBusy(false)
+    setRelMsg(res.ok ? { ok: true, text: 'Saved. Phones will see it within a few minutes of opening the app.' } : { ok: false, text: j.error ?? 'Could not save.' })
+  }
+
   // Bump to reload the list after a save or remove.
   const [reloadTick, setReloadTick] = useState(0)
   const load = useCallback(() => setReloadTick((t) => t + 1), [])
@@ -167,6 +197,28 @@ export default function AdminAppBackendPage() {
                 className="px-5 py-2 rounded-xl bg-[#7C3AED] text-white text-[13px] font-[600] hover:bg-[#6D28D9] disabled:opacity-50">{busy === 'save' ? 'Saving…' : 'Save'}</button>
               {editing && <button onClick={() => { setEditing(false); setForm(EMPTY); setMsg(null); setChecks(null) }} className="px-4 py-2 rounded-xl text-[13px] text-[#6B7280]">Cancel</button>}
             </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-3">
+            <p className="text-[14px] font-[700] text-[#111827]">Update notice in the app</p>
+            <p className="text-[12px] text-[#6B7280]">
+              After you publish a new version on the Play Store, set its number here. Phones on an older version see a window with an <b>Update now</b> button. Leave both empty for no notice.
+              The version number is the one in brackets on the Expo build page, for example <b>1.0.0 (9)</b> means 9.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-[11.5px] font-[600] text-[#6B7280]">Newest version
+                <input value={rel.latest} onChange={(e) => setRel((r) => ({ ...r, latest: e.target.value.replace(/\D/g, '') }))} inputMode="numeric" placeholder="e.g. 10" className={input} /></label>
+              <label className="block text-[11.5px] font-[600] text-[#6B7280]">Oldest allowed (optional)
+                <input value={rel.min} onChange={(e) => setRel((r) => ({ ...r, min: e.target.value.replace(/\D/g, '') }))} inputMode="numeric" placeholder="e.g. 9" className={input} /></label>
+            </div>
+            <p className="text-[11.5px] text-[#9CA3AF] -mt-1">Phones older than &quot;oldest allowed&quot; cannot close the window, so use it only when old versions truly must stop.</p>
+            <label className="block text-[11.5px] font-[600] text-[#6B7280]">Message (optional)
+              <textarea value={rel.message} onChange={(e) => setRel((r) => ({ ...r, message: e.target.value }))} rows={2} maxLength={300} placeholder="A new version of Zippy is ready with fixes and new features." className={input} /></label>
+            <label className="block text-[11.5px] font-[600] text-[#6B7280]">Play Store link
+              <input value={rel.storeUrl} onChange={(e) => setRel((r) => ({ ...r, storeUrl: e.target.value }))} className={input} /></label>
+            {relMsg && <div className={`px-4 py-2.5 rounded-xl text-[13px] ${relMsg.ok ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'}`}>{relMsg.text}</div>}
+            <button onClick={saveRelease} disabled={relBusy}
+              className="px-5 py-2 rounded-xl bg-[#7C3AED] text-white text-[13px] font-[600] hover:bg-[#6D28D9] disabled:opacity-50">{relBusy ? 'Saving…' : 'Save update notice'}</button>
           </div>
 
           <p className="text-[12px] text-[#9CA3AF]">
