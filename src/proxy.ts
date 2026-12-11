@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { ADMIN_PROOF_COOKIE, ADMIN_PROOF_TTL_SEC, isAdminProofValid, makeAdminProof } from '@/lib/adminProof'
 
 // Next.js 16 renamed middleware.ts -> proxy.ts (exports `proxy`, runs on Node.js runtime).
 export async function proxy(req: NextRequest) {
@@ -10,6 +11,12 @@ export async function proxy(req: NextRequest) {
 
   if (!path.startsWith('/admin') || path === '/admin/login') {
     return NextResponse.next()
+  }
+
+  // Checked as an admin in the last few minutes with this same login: let it through without asking Supabase again.
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (isAdminProofValid(req.cookies.getAll(), req.cookies.get(ADMIN_PROOF_COOKIE)?.value, secret)) {
+    return NextResponse.next({ request: req })
   }
 
   let response = NextResponse.next({ request: req })
@@ -44,6 +51,18 @@ export async function proxy(req: NextRequest) {
     return redirect
   }
 
+  // Remember this check for a few minutes (see lib/adminProof.ts). Cookies are read after getUser(), which may have
+  // refreshed the login cookies, so the proof matches what the browser will send next.
+  const proof = makeAdminProof(req.cookies.getAll(), secret)
+  if (proof) {
+    response.cookies.set(ADMIN_PROOF_COOKIE, proof, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: ADMIN_PROOF_TTL_SEC,
+    })
+  }
   return response
 }
 

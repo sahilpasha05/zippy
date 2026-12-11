@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Activity, AlertTriangle, CheckCircle2, Database, Loader2, MousePointerClick, RefreshCw, Users, Trash2, XCircle } from 'lucide-react'
 import AdminSidebar from '@/components/admin/AdminSidebar'
+import { visibleInterval } from '@/lib/visibleInterval'
 
 const supabase = createClient()
 
@@ -103,9 +104,9 @@ export default function AdminHealthPage() {
   useEffect(() => {
     queueMicrotask(() => { void load() })
     queueMicrotask(() => { void loadVisitors() })
-    const t = setInterval(() => { void load() }, 60_000)
-    const v = setInterval(() => { void loadVisitors() }, 10_000)
-    return () => { clearInterval(t); clearInterval(v) }
+    const t = visibleInterval(() => { void load() }, 60_000)
+    const v = visibleInterval(() => { void loadVisitors() }, 10_000)
+    return () => { t(); v() }
   }, [load, loadVisitors])
 
   async function clearErrors() {

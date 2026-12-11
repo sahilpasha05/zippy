@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Star, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Store, Users, ShoppingBag, BarChart3, Settings, Zap, ChevronRight, Bell, LogOut, Menu, X, Shield, Package, Bike, PlusCircle, Warehouse, ShoppingBasket, ImageIcon, PiggyBank, HandCoins, Milk, Landmark, MapPinned, BookOpen, CupSoda, Activity, Ticket, Car, MapPin, LifeBuoy, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { visibleInterval } from '@/lib/visibleInterval'
 
 const supabase = createClient()
 
@@ -59,8 +60,9 @@ export default function AdminSidebar() {
         .then(({ count }) => { if (!cancelled) setOpenTickets(count ?? 0) })
     }
     load()
-    const id = setInterval(load, 30000)
-    return () => { cancelled = true; clearInterval(id) }
+    // Every 3 minutes, and only while this tab is in view (it also refreshes the moment you come back to it).
+    const stop = visibleInterval(load, 3 * 60_000)
+    return () => { cancelled = true; stop() }
   }, [pathname])
 
   // Remembered so it doesn't spring open again on every page change.

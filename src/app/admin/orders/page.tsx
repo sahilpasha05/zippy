@@ -8,6 +8,7 @@ import LiveTrackingMap from '@/components/LiveTrackingMap'
 import OrderChat from '@/components/OrderChat'
 import { cn, formatMoney, formatDateTime } from '@/lib/utils'
 import TimeAgo from '@/components/TimeAgo'
+import { visibleInterval } from '@/lib/visibleInterval'
 
 const supabase = createClient()
 
@@ -187,12 +188,12 @@ export default function AdminOrdersPage() {
         if (row && typeof row.enabled === 'boolean') setRr((prev) => (prev ? { ...prev, ...row } as RrSettings : (row as RrSettings)))
       })
       .subscribe()
-    const rrTimer = setInterval(async () => {
+    const stopRrTimer = visibleInterval(async () => {
       const { data } = await supabase.from('rr_settings').select('enabled, partner_ids, max_pending, resume_at, full_ids').eq('id', 1).maybeSingle()
       if (data) setRr(data as RrSettings)
     }, 20000)
 
-    return () => { supabase.removeChannel(channel); supabase.removeChannel(rrChannel); clearInterval(rrTimer) }
+    return () => { supabase.removeChannel(channel); supabase.removeChannel(rrChannel); stopRrTimer() }
   }, [load, loadOlder])
 
   useEffect(() => { autoAssignPartnerRef.current = autoAssignPartner; try { localStorage.setItem('zippy-aa-partner', autoAssignPartner) } catch {} }, [autoAssignPartner])
