@@ -17,7 +17,7 @@ const supabase = createBrowserClient(
 )
 
 type Restaurant = { id: string; name: string; slug: string }
-type OrderItem = { name: string; quantity: number; price: number; product_type?: string | null }
+type OrderItem = { name: string; quantity: number; price: number; product_type?: string | null; product_id?: string | null }
 type Settlement = { id: string; order_date: string; orders_count: number; amount: number; paid_by: string | null; paid_to: string | null; paid_on: string }
 type Order = {
   id: string; status: string; total: number; placed_at: string
@@ -32,7 +32,7 @@ type Order = {
 // checkout (see PRICE_MARKUP in cartPricing.ts) — removePriceMarkup recovers
 // the actual menu price the restaurant listed.
 function menuTotal(o: Order) {
-  return (o.order_items ?? []).reduce((s, item) => s + removePriceMarkup(item.price) * item.quantity, 0)
+  return (o.order_items ?? []).reduce((s, item) => s + removePriceMarkup(item.price, item.product_id) * item.quantity, 0)
 }
 function dayKey(iso: string) {
   const d = new Date(iso)
@@ -58,7 +58,7 @@ export default function SlugAnalyticsPage() {
       setRestaurant(rest as Restaurant)
       const fromISO = new Date(range.from + 'T00:00:00').toISOString()
       const toISO = new Date(range.to + 'T23:59:59.999').toISOString()
-      const ords = await fetchAllRows<Order>((from, to) => supabase.from('orders').select('id, status, total, placed_at, customer_name, customer_phone, order_items(name, quantity, price, product_type)')
+      const ords = await fetchAllRows<Order>((from, to) => supabase.from('orders').select('id, status, total, placed_at, customer_name, customer_phone, order_items(name, quantity, price, product_type, product_id)')
         .eq('restaurant_id', rest.id)
         .gte('placed_at', fromISO).lte('placed_at', toISO)
         .order('placed_at', { ascending: false }).order('id')
@@ -302,7 +302,7 @@ export default function SlugAnalyticsPage() {
                                     <Package className="w-3 h-3 text-[#9CA3AF] shrink-0" />
                                     <span className="truncate">{item.name} × {item.quantity}</span>
                                   </span>
-                                  <span className="font-[600] shrink-0">₹{(removePriceMarkup(item.price) * item.quantity).toLocaleString()}</span>
+                                  <span className="font-[600] shrink-0">₹{(removePriceMarkup(item.price, item.product_id) * item.quantity).toLocaleString()}</span>
                                 </div>
                               ))}
                             </div>
