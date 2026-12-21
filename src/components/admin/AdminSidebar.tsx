@@ -100,7 +100,7 @@ export default function AdminSidebar() {
         )}
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 space-y-1">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = pathname === href
           return (
@@ -188,7 +188,7 @@ export default function AdminSidebar() {
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
-          <div className="w-64 bg-white h-full shadow-xl">
+          <div className="w-64 bg-white h-dvh shadow-xl">
             <SidebarContent />
           </div>
           <div className="flex-1 bg-black/40" onClick={() => setMobileOpen(false)} />
