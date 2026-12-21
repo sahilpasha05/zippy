@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { createBrowserClient } from '@supabase/ssr'
 import { Search, ChevronRight, Package, Loader2, MessageCircle, Clock } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -16,57 +15,25 @@ import ViewCartBar from '@/components/layout/ViewCartBar'
 import BlinkitProductCard from '@/components/BlinkitProductCard'
 import SiteFooter from '@/components/layout/SiteFooter'
 import { CITY } from '@/lib/city'
-
-const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
-
-type Category = { id: string; name: string; slug: string; image_url: string | null; available: boolean }
-type Subcategory = { id: string; name: string; slug: string; image_url: string | null }
-type Product = {
-  id: string; name: string; price: number; mrp: number | null
-  weight: string | null; brand: string | null; rating: number | null
-  in_stock: boolean; image_url: string | null; subcategory_id: string | null
-}
+import { useCached } from '@/lib/useCached'
+import { categoryKey, loadCategory, type Category } from '@/lib/groceryCategory'
 
 export default function CategoryPageClient() {
   const [comingSoon, setComingSoon] = useState<Category | null>(null)
   const groceryGated = useGroceryGate()
   const router = useRouter()
   const { slug } = useParams<{ slug: string }>()
-  const [category, setCategory] = useState<Category | null>(null)
-  const [allCategories, setAllCategories] = useState<Category[]>([])
-  const [subcategories, setSubcategories] = useState<Subcategory[]>([])
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, loading } = useCached(categoryKey(slug), () => loadCategory(slug))
+  const category = data?.category ?? null
+  const allCategories = data?.allCategories ?? []
+  const subcategories = data?.subcategories ?? []
+  const products = data?.products ?? []
   const [search, setSearch] = useState('')
-  const [activeSub, setActiveSub] = useState<string>('all')
+  // The picked subcategory belongs to one category; another category starts at 'all'.
+  const [picked, setPicked] = useState({ slug, sub: 'all' })
+  const activeSub = picked.slug === slug ? picked.sub : 'all'
+  const setActiveSub = (sub: string) => setPicked({ slug, sub })
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
-
-  useEffect(() => {
-    async function load() {
-      setLoading(true)
-      const [{ data: cat }, { data: cats }] = await Promise.all([
-        supabase.from('grocery_categories').select('id, name, slug, image_url, available').eq('slug', slug).single(),
-        supabase.from('grocery_categories').select('id, name, slug, image_url, available').eq('is_active', true).order('sort_order'),
-      ])
-      setAllCategories((cats as Category[]) ?? [])
-      if (!cat) { setCategory(null); setLoading(false); return }
-      setCategory(cat as Category)
-      setActiveSub('all')
-
-      const [{ data: subs }, { data: prods }] = await Promise.all([
-        supabase.from('grocery_subcategories').select('id, name, slug, image_url').eq('category_id', cat.id).eq('is_active', true).order('sort_order'),
-        supabase.from('grocery_products').select('id, name, price, mrp, weight, brand, rating, in_stock, image_url, subcategory_id')
-          .eq('category_id', cat.id).eq('is_active', true).order('created_at', { ascending: false }),
-      ])
-      setSubcategories((subs as Subcategory[]) ?? [])
-      setProducts((prods as Product[]) ?? [])
-      setLoading(false)
-    }
-    load()
-  }, [slug])
 
   useEffect(() => { useCartStore.persist.rehydrate() }, [])
 
@@ -150,7 +117,7 @@ export default function CategoryPageClient() {
           {/* Other-category pills — desktop */}
           <div className="hidden lg:flex gap-2 overflow-x-auto pb-2 mb-6">
             {allCategories.map((c) => (
-              <button key={c.id} onClick={() => { if (groceryGated || !c.available) setComingSoon(c); else router.push(`/essentials/${c.slug}`) }}
+              <button key={c.id} data-prefetch={`/essentials/${c.slug}`} onClick={() => { if (groceryGated || !c.available) setComingSoon(c); else router.push(`/essentials/${c.slug}`) }}
                 className={cn('px-4 py-2 rounded-xl text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-all border',
                   c.slug === slug ? 'bg-[#16A34A] text-white border-[#16A34A] shadow-[0_2px_6px_rgba(22,163,74,0.3)]' : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:border-[#16A34A] hover:text-[#16A34A]')}>
                 {c.name}

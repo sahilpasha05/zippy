@@ -9,6 +9,7 @@ import ErrorReporter from "@/components/ErrorReporter";
 import VisitorPing from "@/components/VisitorPing";
 import FrustrationMonitor from "@/components/FrustrationMonitor";
 import HelpButton from "@/components/HelpButton";
+import PrefetchOnTouch from "@/components/PrefetchOnTouch";
 import AppUpdatePopup from "@/components/AppUpdatePopup";
 import "./globals.css";
 import { CITY } from '@/lib/city'
@@ -39,6 +40,7 @@ export default function RootLayout({
         <FrustrationMonitor />
         <HelpButton />
         <AppUpdatePopup />
+        <PrefetchOnTouch />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-7L0GLNZ8MP" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
