@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Plus, Search, Trash2, ToggleLeft, ToggleRight, Loader2, CheckCircle, AlertCircle, Bike, Copy, Star, Package2 } from 'lucide-react'
+import { Plus, Search, Trash2, ToggleLeft, ToggleRight, Loader2, CheckCircle, AlertCircle, Bike, Copy, Star, Package2, KeyRound, X } from 'lucide-react'
 import AdminSidebar from '@/components/admin/AdminSidebar'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +30,8 @@ export default function AdminDeliveryPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [copiedId, setCopiedId] = useState('')
+  const [passcode, setPasscode] = useState<{ name: string; phone: string | null; code: string } | null>(null)
+  const [codeBusy, setCodeBusy] = useState('')
 
   const load = useCallback(async () => {
     const { data: parts } = await supabase.from('delivery_partners')
@@ -88,6 +90,16 @@ export default function AdminDeliveryPage() {
     navigator.clipboard.writeText(url)
     setCopiedId(p.id)
     setTimeout(() => setCopiedId(''), 2000)
+  }
+
+  // One-time login code for the delivery app: the rider enters their phone number plus this code. Valid 24 hours, works once.
+  async function makePasscode(p: Partner) {
+    if (!p.phone) { alert('Add a phone number for this rider first.'); return }
+    setCodeBusy(p.id)
+    const { data, error: err } = await supabase.rpc('create_delivery_passcode', { p_partner: p.id, p_hours: 24 })
+    setCodeBusy('')
+    if (err || !data) { alert(err?.message ?? 'Could not create a passcode'); return }
+    setPasscode({ name: p.name, phone: p.phone, code: String(data) })
   }
 
   const filtered = partners.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
@@ -172,6 +184,11 @@ export default function AdminDeliveryPage() {
                       {copiedId === p.id ? <CheckCircle className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
                       {copiedId === p.id ? 'Copied!' : 'Copy Portal Link'}
                     </button>
+                    <button onClick={() => makePasscode(p)} disabled={codeBusy === p.id}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 border border-[#E5E7EB] rounded-lg text-[12px] font-medium text-[#374151] hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all disabled:opacity-50">
+                      {codeBusy === p.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <KeyRound className="w-3.5 h-3.5" />}
+                      App passcode
+                    </button>
                     <button onClick={() => deletePartner(p.id)} className="text-[#DC2626] hover:bg-[#FEF2F2] p-2 rounded-lg transition-all">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -182,6 +199,22 @@ export default function AdminDeliveryPage() {
           )}
         </div>
       </main>
+
+      {passcode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setPasscode(null)} />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 z-10 text-center">
+            <button onClick={() => setPasscode(null)} className="absolute right-4 top-4 text-[#9CA3AF] hover:text-[#111827]"><X className="w-4 h-4" /></button>
+            <div className="w-11 h-11 mx-auto rounded-2xl bg-[#F5F3FF] flex items-center justify-center mb-3"><KeyRound className="w-5 h-5 text-[#7C3AED]" /></div>
+            <h2 className="text-[16px] font-[800] text-[#111827]">Passcode for {passcode.name}</h2>
+            <p className="text-[12.5px] text-[#6B7280] mt-1">In the Zippy Delivery app, enter phone <b>{passcode.phone}</b> and this code.</p>
+            <div className="my-5 text-[36px] font-[800] tracking-[0.3em] text-[#111827] tabular-nums">{passcode.code}</div>
+            <p className="text-[11.5px] text-[#9CA3AF] mb-4">Works once and expires in 24 hours. Making a new one cancels this one. It is not shown again.</p>
+            <button onClick={() => { navigator.clipboard.writeText(passcode.code) }}
+              className="w-full py-2.5 bg-[#7C3AED] text-white text-[13px] font-[600] rounded-xl hover:bg-[#6D28D9]">Copy code</button>
+          </div>
+        </div>
+      )}
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
