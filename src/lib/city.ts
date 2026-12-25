@@ -43,7 +43,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiId: '', // TODO: Kadur's own UPI ID - until set, riders there only collect cash
     upiName: 'Zippy',
     fullOnlinePayment: true,
-    launchAt: '2026-12-26T10:00:00+05:30',
+    launchAt: '2026-12-26T12:00:00+05:30',
   },
 }
 
