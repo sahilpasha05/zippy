@@ -43,7 +43,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiId: 'paytm.s4bj94k@pty',
     upiName: 'Sahil Pasha',
     fullOnlinePayment: true,
-    launchAt: '2026-12-26T12:00:00+05:30',
+    launchAt: '2026-12-26T11:50:00+05:30',
   },
 }
 
