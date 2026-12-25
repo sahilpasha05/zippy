@@ -26,6 +26,9 @@ export type ZoneRow = {
   needs_confirmation: boolean
   auto_enabled: boolean         // Zippy Auto rides may start or end here
   auto_surcharge: number        // extra ₹ added to an auto fare for a ride touching this zone
+  note: string | null           // a message shown to the customer in this zone
+  per_km_fee: number            // extra ₹ per km beyond free_km, measured from the restaurant
+  free_km: number
   priority: number
   is_active: boolean
 }
@@ -37,6 +40,9 @@ export type ZoneRule = {
   minOrder: number
   codOnly: boolean
   needsConfirmation: boolean
+  note: string | null
+  perKmFee: number
+  freeKm: number
 }
 
 type Store = {
@@ -59,6 +65,9 @@ export function normaliseZoneRow(r: Record<string, unknown>): ZoneRow {
     needs_confirmation: !!r.needs_confirmation,
     auto_enabled: r.auto_enabled !== false,
     auto_surcharge: Number(r.auto_surcharge ?? 0),
+    note: typeof r.note === 'string' && r.note.trim() ? r.note : null,
+    per_km_fee: Number(r.per_km_fee ?? 0),
+    free_km: Number(r.free_km ?? 2),
     priority: Number(r.priority ?? 100),
     is_active: r.is_active !== false,
   }
@@ -90,14 +99,14 @@ const LEGACY_FEES = { core: 29, extended: 59, outside: 80 }
 const LEGACY_OUTSIDE_MIN = 600
 
 function toRule(z: ZoneRow): ZoneRule {
-  return { id: z.id, name: z.name, fee: z.delivery_fee, minOrder: z.min_order, codOnly: z.cod_only, needsConfirmation: z.needs_confirmation }
+  return { id: z.id, name: z.name, fee: z.delivery_fee, minOrder: z.min_order, codOnly: z.cod_only, needsConfirmation: z.needs_confirmation, note: z.note, perKmFee: z.per_km_fee, freeKm: z.free_km }
 }
 
 // The rule for a place with no coordinates (a typed address): the innermost zone's.
 export function defaultZoneRule(): ZoneRule {
   const { zones } = useDeliveryZones.getState()
   if (zones && zones.length > 0) return toRule(zones[0])
-  return { id: null, name: 'Standard', fee: LEGACY_FEES.core, minOrder: 0, codOnly: false, needsConfirmation: false }
+  return { id: null, name: 'Standard', fee: LEGACY_FEES.core, minOrder: 0, codOnly: false, needsConfirmation: false, note: null, perKmFee: 0, freeKm: 2 }
 }
 
 // Which rule applies at a point, given a list of zones (used by the checkout and by the
@@ -107,7 +116,7 @@ export function resolveFromZones(zones: ZoneRow[], outside: ZoneRow | null, lat:
   const hit = zones.find((z) => z.polygon && z.polygon.length >= 3 && booleanPointInPolygon(p, polygonFeature(z.polygon)))
   if (hit) return toRule(hit)
   if (outside) return toRule(outside)
-  return { id: null, name: 'Outside our delivery area', fee: LEGACY_FEES.outside, minOrder: LEGACY_OUTSIDE_MIN, codOnly: true, needsConfirmation: true }
+  return { id: null, name: 'Outside our delivery area', fee: LEGACY_FEES.outside, minOrder: LEGACY_OUTSIDE_MIN, codOnly: true, needsConfirmation: true, note: null, perKmFee: 0, freeKm: 2 }
 }
 
 export function resolveZoneRule(lat: number | null | undefined, lng: number | null | undefined): ZoneRule {
@@ -115,7 +124,24 @@ export function resolveZoneRule(lat: number | null | undefined, lng: number | nu
   const { zones, outside } = useDeliveryZones.getState()
   if (zones && zones.length > 0) return resolveFromZones(zones, outside, lat, lng)
   const tier = getDeliveryTier(lat, lng)
-  if (tier === 'core') return { id: null, name: 'Standard', fee: LEGACY_FEES.core, minOrder: 0, codOnly: false, needsConfirmation: false }
-  if (tier === 'extended') return { id: null, name: 'Outer area', fee: LEGACY_FEES.extended, minOrder: 0, codOnly: false, needsConfirmation: false }
-  return { id: null, name: 'Outside our delivery area', fee: LEGACY_FEES.outside, minOrder: LEGACY_OUTSIDE_MIN, codOnly: true, needsConfirmation: true }
+  if (tier === 'core') return { id: null, name: 'Standard', fee: LEGACY_FEES.core, minOrder: 0, codOnly: false, needsConfirmation: false, note: null, perKmFee: 0, freeKm: 2 }
+  if (tier === 'extended') return { id: null, name: 'Outer area', fee: LEGACY_FEES.extended, minOrder: 0, codOnly: false, needsConfirmation: false, note: null, perKmFee: 0, freeKm: 2 }
+  return { id: null, name: 'Outside our delivery area', fee: LEGACY_FEES.outside, minOrder: LEGACY_OUTSIDE_MIN, codOnly: true, needsConfirmation: true, note: null, perKmFee: 0, freeKm: 2 }
+}
+
+export type LatLng = { lat: number; lng: number }
+
+function kmBetween(a: LatLng, b: LatLng): number {
+  const rad = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(h))
+}
+
+// A zone's base fee, plus per_km_fee for every started km beyond free_km between the
+// restaurant and the customer (straight-line). Without a restaurant location, or in a
+// zone with no per-km fee, it is just the base fee.
+export function feeForRule(rule: ZoneRule, from: LatLng | null | undefined, to: LatLng | null | undefined): number {
+  if (!from || !to || !(rule.perKmFee > 0)) return rule.fee
+  const extraKm = Math.max(0, kmBetween(from, to) - rule.freeKm)
+  return rule.fee + rule.perKmFee * Math.ceil(extraKm - 1e-9)
 }

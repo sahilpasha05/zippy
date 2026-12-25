@@ -84,7 +84,7 @@ export default function AdminZonesPage() {
     const maxPriority = zones.reduce((m, z) => Math.max(m, z.priority), 0)
     const zone: ZoneRow = {
       id, name: 'New zone', kind: 'zone', color: PALETTE[zones.length % PALETTE.length], polygon: draft,
-      delivery_fee: 59, min_order: 0, cod_only: false, needs_confirmation: false, auto_enabled: true, auto_surcharge: 0, priority: maxPriority + 10, is_active: true,
+      delivery_fee: 59, min_order: 0, cod_only: false, needs_confirmation: false, auto_enabled: true, auto_surcharge: 0, note: null, per_km_fee: 0, free_km: 2, priority: maxPriority + 10, is_active: true,
     }
     setEdits((prev) => ({ ...prev, [id]: zone }))
     setSelectedId(id)

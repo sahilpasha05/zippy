@@ -13,6 +13,8 @@ import { getCartBaseTotal, getAdjustedUnitPrice, getPlatformFee, getHandlingFee,
 import { useLiveLocation } from '@/lib/store/liveLocation'
 import RainNote from '@/components/RainNote'
 import { resolveZoneRule, defaultZoneRule, useDeliveryZones } from '@/lib/deliveryZones'
+import { useRestaurantOrigin } from '@/lib/useRestaurantOrigin'
+import { getCartSource } from '@/lib/store/cart'
 import { ALLOW_LOCATION_MESSAGE, MANUAL_ADDRESS_NOTE } from '@/lib/deliveryZone'
 
 export default function CartSidebar() {
@@ -27,7 +29,8 @@ export default function CartSidebar() {
   const [locationError, setLocationError] = useState('')
   const [offerManual, setOfferManual] = useState(false)
   useDeliveryZones((s) => s.version) // re-price when the admin's zones finish loading
-  const deliveryFee = getDeliveryFee(liveCoords?.lat, liveCoords?.lng)
+  const restaurantOrigin = useRestaurantOrigin(getCartSource(items))
+  const deliveryFee = getDeliveryFee(liveCoords?.lat, liveCoords?.lng, restaurantOrigin)
   const zoneRule = resolveZoneRule(liveCoords?.lat, liveCoords?.lng)
   const minOrder = getMinOrderValue(liveCoords?.lat, liveCoords?.lng)
   const belowMinOrder = minOrder > 0 && cartTotal < minOrder
@@ -185,9 +188,12 @@ export default function CartSidebar() {
                 <span>₹{cartTotal.toFixed(0)}</span>
               </div>
               <div className="flex justify-between text-[13px] text-[#6B7280]">
-                <span>Delivery fee{liveCoords && deliveryFee > defaultZoneRule().fee ? ` (${zoneRule.name})` : ''}</span>
+                <span>Delivery fee{liveCoords && deliveryFee > defaultZoneRule().fee || zoneRule.note ? ` (${zoneRule.name})` : ''}</span>
                 <span>₹{deliveryFee}</span>
               </div>
+              {zoneRule.note && (
+                <p className="text-[12px] leading-snug text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2">{zoneRule.note}</p>
+              )}
               <div className="flex justify-between text-[13px] text-[#6B7280]">
                 <span>Platform fee</span>
                 <span>₹{platformFee}</span>

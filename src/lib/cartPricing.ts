@@ -1,5 +1,5 @@
 import type { CartItem } from '@/types'
-import { resolveZoneRule } from '@/lib/deliveryZones'
+import { resolveZoneRule, feeForRule, type LatLng } from '@/lib/deliveryZones'
 import { isMarkupExempt } from '@/lib/markupExempt'
 
 // A margin applied once an item is in the cart — the product/menu card still
@@ -30,8 +30,9 @@ export const OUTER_DELIVERY_FEE: number = 59
 export const OUTSIDE_DELIVERY_FEE: number = 80
 export const OUTSIDE_MIN_ORDER: number = 600
 
-export function getDeliveryFee(lat: number | null | undefined, lng: number | null | undefined): number {
-  return resolveZoneRule(lat, lng).fee
+export function getDeliveryFee(lat: number | null | undefined, lng: number | null | undefined, from?: LatLng | null): number {
+  const rule = resolveZoneRule(lat, lng)
+  return feeForRule(rule, from, lat != null && lng != null ? { lat, lng } : null)
 }
 
 // Minimum cart value (items, before fees) for the zone the customer is in.

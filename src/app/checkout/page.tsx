@@ -15,6 +15,8 @@ import { useDeliveryEta, useGroceryDeliveryEta } from '@/lib/useDeliveryEta'
 import { NEEDS_CONFIRMATION_MESSAGE, ALLOW_LOCATION_MESSAGE, MANUAL_ADDRESS_NOTE } from '@/lib/deliveryZone'
 import { useLiveLocation } from '@/lib/store/liveLocation'
 import { resolveZoneRule, useDeliveryZones } from '@/lib/deliveryZones'
+import { useRestaurantOrigin } from '@/lib/useRestaurantOrigin'
+import { getCartSource } from '@/lib/store/cart'
 import Navbar from '@/components/layout/Navbar'
 import CartSidebar from '@/components/layout/CartSidebar'
 import SiteFooter from '@/components/layout/SiteFooter'
@@ -113,7 +115,8 @@ export default function CheckoutPage() {
   // possible, so these orders are cash on delivery only.
   const selectedPayment = codOnly ? 'cod' : chosenPayment
 
-  const deliveryFee = getDeliveryFee(liveCoords?.lat, liveCoords?.lng)
+  const restaurantOrigin = useRestaurantOrigin(getCartSource(items))
+  const deliveryFee = getDeliveryFee(liveCoords?.lat, liveCoords?.lng, restaurantOrigin)
   const minOrder = getMinOrderValue(liveCoords?.lat, liveCoords?.lng)
   const belowMinOrder = minOrder > 0 && cartTotal < minOrder
   // Grocery orders stop outside store hours (Settings -> Store hours); restaurant orders are unaffected.
@@ -578,6 +581,9 @@ export default function CheckoutPage() {
                     <span>Delivery fee</span>
                     <span>₹{deliveryFee}</span>
                   </div>
+                  {zoneRule.note && (
+                    <p className="text-[12px] leading-snug text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2">{zoneRule.note}</p>
+                  )}
                   <div className="flex justify-between text-[13px] text-[#6B7280]">
                     <span>Platform fee</span>
                     <span>₹{platformFee}</span>
