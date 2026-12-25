@@ -37,11 +37,11 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     slug: 'kadur',
     name: 'Kadur',
     state: 'Karnataka',
-    siteUrl: 'https://www.zippykadur.com',
+    siteUrl: 'https://www.zippykadur.in',
     supportEmail: 'zippykadur@gmail.com', // TODO: confirm Kadur support email
     supportWhatsapp: '8277802605', // TODO: confirm Kadur support WhatsApp number
-    upiId: '', // TODO: Kadur's own UPI ID - until set, riders there only collect cash
-    upiName: 'Zippy',
+    upiId: 'paytm.s4bj94k@pty',
+    upiName: 'Sahil Pasha',
     fullOnlinePayment: true,
     launchAt: '2026-12-26T12:00:00+05:30',
   },
