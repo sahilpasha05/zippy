@@ -31,8 +31,8 @@ const supabase = createBrowserClient(
 )
 
 const PAYMENT_METHODS = [
-  { id: 'upi',  label: 'UPI',                  icon: Smartphone,  desc: 'Pay 50% now via UPI, 50% cash on delivery' },
-  { id: 'card', label: 'Credit / Debit Card',   icon: CreditCard,  desc: 'Pay 50% now by card, 50% cash on delivery' },
+  { id: 'upi',  label: 'UPI',                  icon: Smartphone,  desc: CITY.fullOnlinePayment ? 'Pay the full amount now via UPI' : 'Pay 50% now via UPI, 50% cash on delivery' },
+  { id: 'card', label: 'Credit / Debit Card',   icon: CreditCard,  desc: CITY.fullOnlinePayment ? 'Pay the full amount now by card' : 'Pay 50% now by card, 50% cash on delivery' },
   { id: 'cod',  label: 'Cash on Delivery',      icon: Banknote,    desc: 'Pay the full amount when delivered' },
 ]
 
@@ -122,9 +122,10 @@ export default function CheckoutPage() {
   const platformFee = getPlatformFee(cartTotal)
   const handlingFee = getHandlingFee(items)
   const grandTotal = cartTotal + deliveryFee + platformFee + handlingFee
-  const isSplitPayment = selectedPayment === 'upi' || selectedPayment === 'card'
-  const onlineAmount = isSplitPayment ? Math.round((grandTotal / 2) * 100) / 100 : 0
-  const codAmount = isSplitPayment ? Math.round((grandTotal - onlineAmount) * 100) / 100 : (selectedPayment === 'cod' ? grandTotal : 0)
+  const isOnlinePayment = selectedPayment === 'upi' || selectedPayment === 'card'
+  const isSplitPayment = isOnlinePayment && !CITY.fullOnlinePayment
+  const onlineAmount = isOnlinePayment ? (CITY.fullOnlinePayment ? grandTotal : Math.round((grandTotal / 2) * 100) / 100) : 0
+  const codAmount = isOnlinePayment ? Math.round((grandTotal - onlineAmount) * 100) / 100 : (selectedPayment === 'cod' ? grandTotal : 0)
 
   const handlePlace = async (confirmedNoLocation = false) => {
     if (submittingRef.current) return
@@ -622,7 +623,7 @@ export default function CheckoutPage() {
                   ) : belowMinOrder ? (
                     <>Add ₹{Math.ceil(minOrder - cartTotal)} more (min ₹{minOrder})</>
                   ) : (
-                    <>{isSplitPayment ? `Pay ₹${onlineAmount.toFixed(0)} now • Place Order` : `Place Order • ₹${grandTotal.toFixed(0)}`}</>
+                    <>{isOnlinePayment ? `Pay ₹${onlineAmount.toFixed(0)} now • Place Order` : `Place Order • ₹${grandTotal.toFixed(0)}`}</>
                   )}
                 </button>
               </div>
@@ -652,7 +653,7 @@ export default function CheckoutPage() {
                   ) : belowMinOrder ? (
             <>Add ₹{Math.ceil(minOrder - cartTotal)} more (min ₹{minOrder})</>
           ) : (
-            <>{isSplitPayment ? `Pay ₹${onlineAmount.toFixed(0)} now • Place Order` : `Place Order • ₹${grandTotal.toFixed(0)}`}</>
+            <>{isOnlinePayment ? `Pay ₹${onlineAmount.toFixed(0)} now • Place Order` : `Place Order • ₹${grandTotal.toFixed(0)}`}</>
           )}
         </button>
       </div>

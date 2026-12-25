@@ -13,6 +13,9 @@ export type CityConfig = {
   // Where riders' UPI QR payments go. Leave empty to hide the QR / online option.
   upiId: string
   upiName: string
+  // true  → UPI/card pays the whole order online.
+  // false → UPI/card pays 50% online and 50% cash on delivery.
+  fullOnlinePayment: boolean
 }
 
 const CITIES: Record<CityConfig['slug'], CityConfig> = {
@@ -25,6 +28,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     supportWhatsapp: '8277802605',
     upiId: 'Q072600719@ybl',
     upiName: 'Zippy',
+    fullOnlinePayment: false,
   },
   kadur: {
     slug: 'kadur',
@@ -35,6 +39,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     supportWhatsapp: '8277802605', // TODO: confirm Kadur support WhatsApp number
     upiId: '', // TODO: Kadur's own UPI ID - until set, riders there only collect cash
     upiName: 'Zippy',
+    fullOnlinePayment: true,
   },
 }
 
