@@ -7,7 +7,7 @@ import { CITY } from '@/lib/city'
 // Before CITY.launchAt, customers of a not-yet-open city see a full-screen "coming soon" page with a
 // countdown. It lifts by itself when the time arrives. Staff pages stay open so the team can keep
 // setting things up, and adding ?preview=1 to any address lets the owner look around (this tab only).
-const STAFF = ['/admin', '/restaurant/', '/store', '/dairy', '/delivery', '/deliverypartnersapk']
+const STAFF = ['/admin', '/restaurant/', '/store', '/dairy', '/delivery', '/deliverypartnersapk', '/restaurantpartnersapk']
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
