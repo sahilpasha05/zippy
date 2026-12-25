@@ -16,6 +16,8 @@ export type CityConfig = {
   // true  → UPI/card pays the whole order online.
   // false → UPI/card pays 50% online and 50% cash on delivery.
   fullOnlinePayment: boolean
+  // ISO time (with offset) before which customers see a "coming soon" lock screen. null = already open.
+  launchAt: string | null
 }
 
 const CITIES: Record<CityConfig['slug'], CityConfig> = {
@@ -29,6 +31,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiId: 'Q072600719@ybl',
     upiName: 'Zippy',
     fullOnlinePayment: false,
+    launchAt: null,
   },
   kadur: {
     slug: 'kadur',
@@ -40,6 +43,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiId: '', // TODO: Kadur's own UPI ID - until set, riders there only collect cash
     upiName: 'Zippy',
     fullOnlinePayment: true,
+    launchAt: '2026-12-26T10:00:00+05:30',
   },
 }
 

@@ -11,6 +11,7 @@ import FrustrationMonitor from "@/components/FrustrationMonitor";
 import HelpButton from "@/components/HelpButton";
 import PrefetchOnTouch from "@/components/PrefetchOnTouch";
 import AppUpdatePopup from "@/components/AppUpdatePopup";
+import ComingSoonGate from "@/components/ComingSoonGate";
 import "./globals.css";
 import { CITY } from '@/lib/city'
 
@@ -40,6 +41,7 @@ export default function RootLayout({
         <FrustrationMonitor />
         <HelpButton />
         <AppUpdatePopup />
+        <ComingSoonGate />
         <PrefetchOnTouch />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-7L0GLNZ8MP" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
