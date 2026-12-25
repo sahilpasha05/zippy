@@ -35,11 +35,12 @@ export default function AdminRestaurantsPage() {
   const [search, setSearch] = useState('')
   const [toggling, setToggling] = useState<string | null>(null)
   const [togglingOpen, setTogglingOpen] = useState<string | null>(null)
-  const [passcode, setPasscode] = useState<{ name: string; code: string } | null>(null)
+  const [codes, setCodes] = useState<Record<string, string>>({})
   const [codeBusy, setCodeBusy] = useState('')
 
   useEffect(() => {
     loadRestaurants()
+    loadCodes()
   }, [])
 
   async function loadRestaurants() {
@@ -69,13 +70,21 @@ export default function AdminRestaurantsPage() {
   // Separate from is_active (whether the restaurant is listed at all) — this
   // is the day-to-day "accepting orders right now" switch, previously only
   // changeable directly in the database.
-  // One-time login code for the Zippy Restaurant app: the restaurant types only this code. Valid 72 hours, works once.
-  async function makePasscode(r: { id: string; name: string }) {
+  // Each restaurant has one permanent 6-digit code for the Zippy Restaurant app. "New code" makes a fresh random one
+  // (phones signed in with the old code are signed out the next time they open the app).
+  async function loadCodes() {
+    const { data } = await supabase.rpc('admin_restaurant_codes')
+    const map: Record<string, string> = {}
+    for (const row of (data ?? []) as { restaurant_id: string; code: string }[]) map[row.restaurant_id] = row.code
+    setCodes(map)
+  }
+  async function newCode(r: { id: string; name: string }) {
+    if (!confirm(`Make a new app code for ${r.name}? Phones using the old code will be signed out.`)) return
     setCodeBusy(r.id)
-    const { data, error } = await supabase.rpc('create_restaurant_passcode', { p_restaurant: r.id, p_hours: 72 })
+    const { data, error } = await supabase.rpc('admin_new_restaurant_code', { p_restaurant: r.id })
     setCodeBusy('')
-    if (error || !data) { alert(error?.message ?? 'Could not create a passcode'); return }
-    setPasscode({ name: r.name, code: String(data) })
+    if (error || !data) { alert(error?.message ?? 'Could not make a new code'); return }
+    setCodes((prev) => ({ ...prev, [r.id]: String(data) }))
   }
 
   async function toggleOpen(id: string, current: boolean) {
@@ -193,9 +202,12 @@ export default function AdminRestaurantsPage() {
                     <div className="flex items-center justify-between pt-3 border-t border-[#F3F4F6]">
                       <span className="text-[11.5px] text-[#6B7280]">{r.delivery_time} min · Min ₹{r.min_order}</span>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => makePasscode(r)} disabled={codeBusy === r.id}
-                          className="flex items-center gap-1.5 px-3 py-1.5 border border-[#E5E7EB] text-[12px] font-medium text-[#374151] rounded-xl hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all disabled:opacity-50">
-                          {codeBusy === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <KeyRound className="w-3 h-3" />} App passcode
+                        <span title="Code for the Zippy Restaurant app" className="flex items-center gap-1 px-2.5 py-1.5 bg-[#F5F3FF] text-[#6D28D9] rounded-xl text-[12px] font-[800] tabular-nums tracking-wider">
+                          <KeyRound className="w-3 h-3" /> {codes[r.id] ?? '······'}
+                        </span>
+                        <button onClick={() => newCode(r)} disabled={codeBusy === r.id}
+                          className="flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E7EB] text-[12px] font-medium text-[#374151] rounded-xl hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all disabled:opacity-50">
+                          {codeBusy === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'New code'}
                         </button>
                         <Link href={`/admin/restaurants/${r.id}`}>
                           <button className="flex items-center gap-1.5 px-3 py-1.5 border border-[#E5E7EB] text-[12px] font-medium text-[#374151] rounded-xl hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all">
@@ -211,21 +223,6 @@ export default function AdminRestaurantsPage() {
           )}
         </div>
       </main>
-      {passcode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setPasscode(null)} />
-          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 z-10 text-center">
-            <button onClick={() => setPasscode(null)} className="absolute right-4 top-4 text-[#9CA3AF] hover:text-[#111827]"><X className="w-4 h-4" /></button>
-            <div className="w-11 h-11 mx-auto rounded-2xl bg-[#F5F3FF] flex items-center justify-center mb-3"><KeyRound className="w-5 h-5 text-[#7C3AED]" /></div>
-            <h2 className="text-[16px] font-[800] text-[#111827]">Passcode for {passcode.name}</h2>
-            <p className="text-[12.5px] text-[#6B7280] mt-1">In the Zippy Restaurant app, enter only this code.</p>
-            <div className="my-5 text-[32px] font-[800] tracking-[0.25em] text-[#111827] tabular-nums">{passcode.code}</div>
-            <p className="text-[11.5px] text-[#9CA3AF] mb-4">Works once and expires in 72 hours. Making a new one cancels this one. It is not shown again.</p>
-            <button onClick={() => { navigator.clipboard.writeText(passcode.code) }}
-              className="w-full py-2.5 bg-[#7C3AED] text-white text-[13px] font-[600] rounded-xl hover:bg-[#6D28D9]">Copy code</button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

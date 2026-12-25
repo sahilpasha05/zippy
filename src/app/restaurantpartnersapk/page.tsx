@@ -8,8 +8,8 @@ type Result = { url: string; version: string | null; sizeMb: number | null }
 const STEPS = [
   'Tap “Download Zippy Restaurant” and wait for the file to finish downloading.',
   'Open the downloaded file. If the phone says “install blocked”, tap Settings and switch on “Allow from this source”, then go back and tap Install.',
-  'Open Zippy Restaurant. Type the passcode your manager gave you (it works only once).',
-  'Allow everything on the next screen: Notifications, “Display over other apps” and “No battery limits”.',
+  'Open Zippy Restaurant and type your restaurant’s passcode (6 digits, given by Zippy). You only need it the first time.',
+  'Allow everything on the next screen: Notifications, “Display over other apps” and “No battery limits”. If Android says “App was denied access”, go to Settings → Apps → Zippy Restaurant → ⋮ (top right) → Allow restricted settings, then try again.',
   'Tap “Test the new-order sound”. You should hear a loud alarm. Then tap Open my orders.',
 ]
 

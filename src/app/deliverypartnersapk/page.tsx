@@ -9,7 +9,7 @@ const STEPS = [
   'Tap “Download Zippy Delivery” and wait for the file to finish downloading.',
   'Open the downloaded file. If the phone says “install blocked”, tap Settings and switch on “Allow from this source”, then go back and tap Install.',
   'Open Zippy Delivery. Log in with your phone number and the one-time passcode your manager gave you.',
-  'Allow everything on the next screen: Notifications, Location (choose “Allow all the time”), “Display over other apps” and “No battery limits”.',
+  'Allow everything on the next screen: Notifications, Location (choose “Allow all the time”), “Display over other apps” and “No battery limits”. If Android says “App was denied access”, go to Settings → Apps → Zippy Delivery → ⋮ (top right) → Allow restricted settings, then try again.',
   'Tap “Test the new-order sound”. You should hear a loud alarm. Then tap Start delivering.',
 ]
 
