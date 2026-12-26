@@ -52,7 +52,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiName: 'Sahil Pasha',
     fullOnlinePayment: true,
     launchAt: '2026-12-26T11:50:00+05:30',
-    onlinePausedUntil: '2026-12-27T00:00:00+05:30', // today only: pay the delivery partner by UPI/cash
+    onlinePausedUntil: null, // was paused for 26 Dec while the Cashfree domain was being whitelisted
   },
 }
 
