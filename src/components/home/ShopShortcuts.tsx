@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { CITY } from '@/lib/city'
 import { LayoutGrid, Milk, IceCreamCone, Cookie, CupSoda, Candy, Wheat, Droplets } from 'lucide-react'
 
 // Blinkit-style entry points: a scrollable tab strip along the top, and big pastel tiles below the banner.
@@ -31,7 +32,7 @@ export function ShopTabs() {
 }
 
 // Grocery tiles use shelf pictures; restaurant tiles open a particular restaurant and show a dish photo.
-const TILES: { title: string; href: string; img: string; bg: string; photo?: boolean }[] = [
+const TARIKERE_TILES: { title: string; href: string; img: string; bg: string; photo?: boolean }[] = [
   { title: 'Fresh Milk', href: '#daily-milk', img: '/products/nandini-milk.jpeg', bg: 'from-white to-white border border-[#E5E7EB]' },
   { title: 'Ice Creams', href: '/essentials/ice-creams-more', img: '/categories/cat-ice-creams-more.jpg', bg: 'from-white to-white border border-[#E5E7EB]' },
   { title: 'Pizza', href: '/restaurants/golden-cafe', img: '/products/pizza-tile.jpg', bg: 'from-[#FFE3C7] to-[#FBB98A]', photo: true },
@@ -39,6 +40,15 @@ const TILES: { title: string; href: string; img: string; bg: string; photo?: boo
   { title: 'Kebabs & Grill', href: '/restaurants/jai-hind-restaurant', img: '/products/tile-kebab.jpg', bg: 'from-[#FFDCD0] to-[#F9AE97]', photo: true },
   { title: 'Rolls & Shawarma', href: '/restaurants/jai-hind-restaurant', img: '/products/tile-roll.jpg', bg: 'from-[#E4F5D8] to-[#B7E19A]', photo: true },
 ]
+
+// Kadur has its own restaurants: send the food tiles to those (the Tarikere restaurant pages don't exist there).
+const KADUR_FOOD = '/restaurants/falak-family-restaurant-kadur'
+const KADUR_TILES: typeof TARIKERE_TILES = TARIKERE_TILES.map((t) => {
+  if (t.title === 'Pizza') return { ...t, href: '/restaurants' }
+  if (t.href.startsWith('/restaurants/')) return { ...t, href: KADUR_FOOD }
+  return t
+})
+const TILES = CITY.slug === 'kadur' ? KADUR_TILES : TARIKERE_TILES
 
 export function ShopTiles() {
   return (

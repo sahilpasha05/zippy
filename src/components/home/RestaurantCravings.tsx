@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { CITY } from '@/lib/city'
 import Link from 'next/link'
 import { createBrowserClient } from '@supabase/ssr'
 import RestaurantDishCard, { DISH_COLUMNS, toDish, type Dish } from '@/components/RestaurantDishCard'
@@ -44,7 +45,7 @@ export default function RestaurantCravings() {
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h2 className="text-[20px] lg:text-[22px] font-[800] tracking-tight text-[#9A3412]" style={{ fontWeight: 800 }}>Hungry? Hot from restaurants</h2>
-          <p className="mt-0.5 text-[12.5px] text-[#B45309]">Biryani, pizza and more, straight from Tarikere kitchens</p>
+          <p className="mt-0.5 text-[12.5px] text-[#B45309]">Biryani, pizza and more, straight from {CITY.name} kitchens</p>
         </div>
         <Link href="/restaurants" className="text-[13px] font-[700] text-[#16A34A] hover:text-[#15803D] transition-colors">See all →</Link>
       </div>
