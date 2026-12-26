@@ -29,6 +29,7 @@ const NAV = [
   { href: '/admin/cashfree',     label: 'Cashfree Payments', icon: Landmark },
   { href: '/admin/savings',      label: 'Savings & Expenses', icon: PiggyBank },
   { href: '/admin/delivery',     label: 'Delivery Partners', icon: Bike },
+  { href: '/admin/delivery-enquiries', label: 'Delivery enquiries', icon: Bike },
   { href: '/admin/zones',        label: 'Delivery zones', icon: MapPinned },
   { href: '/admin/collections',  label: 'Delivery Collections', icon: HandCoins },
   { href: '/admin/grocery-partners', label: 'Grocery Partners', icon: Warehouse },
