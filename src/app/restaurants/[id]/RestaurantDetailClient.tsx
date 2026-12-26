@@ -35,7 +35,7 @@ function MenuItemRow({ item, restaurantId, disabled }: { item: MenuItem; restaur
   // real purchasable product — no price line, no Add button, just the mention.
   if (item.price === 0) {
     return (
-      <div className="flex items-start gap-4 py-5 border-b border-[#F3F4F6] last:border-0 bg-[#FFFBEB] -mx-4 px-4 rounded-xl">
+      <div className="col-span-2 flex items-start gap-4 p-4 bg-[#FFFBEB] rounded-2xl border border-[#FDE68A]">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {item.isBestseller && (
@@ -55,41 +55,32 @@ function MenuItemRow({ item, restaurantId, disabled }: { item: MenuItem; restaur
   }
 
   return (
-    <div className="flex items-start gap-4 py-5 border-b border-[#F3F4F6] last:border-0 group">
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <div className={cn('w-4 h-4 rounded border-2 flex items-center justify-center shrink-0', item.isVeg ? 'border-[#16A34A]' : 'border-red-500')}>
+    <div className="flex flex-col bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden group">
+      <div className="relative w-full aspect-square bg-[#F8FAFC]">
+        {/* Combo/offer items reuse a full promo poster as their image, so those show the whole thing
+            instead of cropping. Posters live either as local /banners/ assets or as uploaded
+            restaurant-images files named with a "banner-" prefix. */}
+        <Image src={item.image} alt={item.name} fill sizes="(max-width: 768px) 50vw, 300px"
+          className={cn(/\/banners\/|\/banner-[^/]+$/.test(item.image) ? 'object-contain' : 'object-cover')} />
+        {item.isBestseller && (
+          <span className="absolute top-2 left-2 flex items-center gap-1 text-[10px] font-semibold text-[#D97706] bg-[#FFFBEB] px-2 py-0.5 rounded-full">
+            <Flame className="w-3 h-3" /> Bestseller
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col flex-1 p-3">
+        <div className="flex items-start gap-1.5 mb-1">
+          <div className={cn('w-4 h-4 mt-0.5 rounded border-2 flex items-center justify-center shrink-0', item.isVeg ? 'border-[#16A34A]' : 'border-red-500')}>
             <div className={cn('w-1.5 h-1.5 rounded-full', item.isVeg ? 'bg-[#16A34A]' : 'bg-red-500')} />
           </div>
-          {item.isBestseller && (
-            <span className="flex items-center gap-1 text-[10.5px] font-semibold text-[#D97706] bg-[#FFFBEB] px-2 py-0.5 rounded-full">
-              <Flame className="w-3 h-3" /> Bestseller
-            </span>
-          )}
-          {!orderingEnabled && (
-            <span className="text-[10.5px] font-semibold text-[#7C3AED] bg-[#F5F3FF] px-2 py-0.5 rounded-full">
-              Coming soon
-            </span>
-          )}
+          <h4 className="text-[13.5px] font-[600] text-[#111827] leading-snug line-clamp-2">{item.name}</h4>
         </div>
-        <h4 className="text-[14.5px] font-[600] text-[#111827] mb-1">{item.name}</h4>
-        <p className="text-[12.5px] text-[#6B7280] mb-2 leading-relaxed line-clamp-2">{item.desc}</p>
-        <div className="flex items-center gap-2">
+        {item.desc ? <p className="text-[11.5px] text-[#6B7280] mb-2 leading-snug line-clamp-2">{item.desc}</p> : null}
+        <div className="flex items-center gap-2 mb-3 mt-auto">
           <span className="text-[15px] font-[800] text-[#111827]">₹{item.price}</span>
-          <span className="flex items-center gap-0.5 text-[11.5px] text-[#D97706] font-medium">
+          <span className="flex items-center gap-0.5 text-[11px] text-[#D97706] font-medium">
             <Star className="w-3 h-3 fill-[#D97706]" />{item.rating}
           </span>
-        </div>
-      </div>
-      <div className="flex flex-col items-end gap-2 shrink-0">
-        <div className="w-32 h-32 rounded-full overflow-hidden bg-[#F8FAFC] border border-[#E5E7EB]">
-          {/* Combo/offer items reuse a full promo poster as their image — cropping
-              a poster to fill a circle cuts off its title or price depending on
-              orientation, so those show the whole thing instead of cropping.
-              Posters live either as local /banners/ assets or as uploaded
-              restaurant-images files named with a "banner-" prefix. */}
-          <Image src={item.image} alt={item.name} width={128} height={128}
-            className={cn('w-full h-full', /\/banners\/|\/banner-[^/]+$/.test(item.image) ? 'object-contain' : 'object-cover')} />
         </div>
         {!orderingEnabled ? (
           <button disabled className="w-full flex items-center justify-center gap-1.5 py-2 bg-[#F3F4F6] text-[#9CA3AF] text-[12px] font-[600] rounded-xl cursor-not-allowed">
@@ -100,10 +91,10 @@ function MenuItemRow({ item, restaurantId, disabled }: { item: MenuItem; restaur
             Unavailable
           </button>
         ) : cartItem ? (
-          <div className="flex items-center gap-1">
-            <button onClick={() => updateQuantity(item.id, cartItem.quantity - 1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#E5E7EB] text-[#374151] hover:border-[#16A34A]"><Minus className="w-3.5 h-3.5" /></button>
-            <span className="w-6 text-center text-[13px] font-[700]">{cartItem.quantity}</span>
-            <button onClick={() => updateQuantity(item.id, cartItem.quantity + 1)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#16A34A] text-white hover:bg-[#15803D]"><Plus className="w-3.5 h-3.5" /></button>
+          <div className="flex items-center justify-between gap-1">
+            <button onClick={() => updateQuantity(item.id, cartItem.quantity - 1)} className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E7EB] text-[#374151] hover:border-[#16A34A]"><Minus className="w-3.5 h-3.5" /></button>
+            <span className="text-center text-[14px] font-[700]">{cartItem.quantity}</span>
+            <button onClick={() => updateQuantity(item.id, cartItem.quantity + 1)} className="w-9 h-9 flex items-center justify-center rounded-lg bg-[#16A34A] text-white hover:bg-[#15803D]"><Plus className="w-3.5 h-3.5" /></button>
           </div>
         ) : (
           <button
@@ -302,7 +293,7 @@ export default function RestaurantDetailClient() {
                   <div key={section.category} id={`category-${section.category}`} className="mb-8 scroll-mt-40">
                     <h2 className="text-[18px] font-[800] text-[#111827] mb-1">{section.category}</h2>
                     <p className="text-[12.5px] text-[#9CA3AF] mb-4">{section.items.length} items</p>
-                    <div className="bg-white rounded-2xl border border-[#E5E7EB] px-6">
+                    <div className="grid grid-cols-2 gap-3">
                       {section.items.map((item) => <MenuItemRow key={item.id} item={item} restaurantId={restaurant.id} disabled={!restaurant.is_open} />)}
                     </div>
                   </div>
