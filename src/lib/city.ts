@@ -18,6 +18,13 @@ export type CityConfig = {
   fullOnlinePayment: boolean
   // ISO time (with offset) before which customers see a "coming soon" lock screen. null = already open.
   launchAt: string | null
+  // ISO time until which online (Cashfree) payment is switched off: customers pay the delivery partner
+  // by UPI or cash on arrival instead. null = online payment normal.
+  onlinePausedUntil: string | null
+}
+
+export function onlinePaymentPaused(c: { onlinePausedUntil: string | null }): boolean {
+  return !!c.onlinePausedUntil && Date.now() < new Date(c.onlinePausedUntil).getTime()
 }
 
 const CITIES: Record<CityConfig['slug'], CityConfig> = {
@@ -32,6 +39,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiName: 'Zippy',
     fullOnlinePayment: false,
     launchAt: null,
+    onlinePausedUntil: null,
   },
   kadur: {
     slug: 'kadur',
@@ -44,6 +52,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     upiName: 'Sahil Pasha',
     fullOnlinePayment: true,
     launchAt: '2026-12-26T11:50:00+05:30',
+    onlinePausedUntil: '2026-12-27T00:00:00+05:30', // today only: pay the delivery partner by UPI/cash
   },
 }
 

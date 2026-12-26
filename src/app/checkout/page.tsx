@@ -23,7 +23,7 @@ import SiteFooter from '@/components/layout/SiteFooter'
 import LocationPicker from '@/components/LocationPicker'
 import PhoneLoginModal from '@/components/PhoneLoginModal'
 import LiveTrackingMap from '@/components/LiveTrackingMap'
-import { CITY } from '@/lib/city'
+import { CITY, onlinePaymentPaused } from '@/lib/city'
 import RainNote from '@/components/RainNote'
 import YouMightAlsoLike from '@/components/YouMightAlsoLike'
 
@@ -32,11 +32,17 @@ const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-const PAYMENT_METHODS = [
+const ONLINE_PAUSED = onlinePaymentPaused(CITY)
+const ALL_PAYMENT_METHODS = [
   { id: 'upi',  label: 'UPI',                  icon: Smartphone,  desc: CITY.fullOnlinePayment ? 'Pay the full amount now via UPI' : 'Pay 50% now via UPI, 50% cash on delivery' },
   { id: 'card', label: 'Credit / Debit Card',   icon: CreditCard,  desc: CITY.fullOnlinePayment ? 'Pay the full amount now by card' : 'Pay 50% now by card, 50% cash on delivery' },
   { id: 'cod',  label: 'Cash on Delivery',      icon: Banknote,    desc: 'Pay the full amount when delivered' },
 ]
+
+// While online payment is paused (see city.ts) there is one option: pay the delivery partner on arrival.
+const PAYMENT_METHODS = ONLINE_PAUSED
+  ? [{ id: 'cod', label: 'Pay on delivery', icon: Banknote, desc: 'Pay the delivery partner by UPI (scan their QR) or cash when your order arrives' }]
+  : ALL_PAYMENT_METHODS
 
 const LABEL_ICONS: Record<string, typeof Home> = { Home, Work: Briefcase, Other: Star }
 
@@ -48,7 +54,7 @@ export default function CheckoutPage() {
   const [mounted, setMounted] = useState(false)
   const cartTotal = getCartBaseTotal(items)
   const deliveryEta = items.some((i) => i.restaurant_id) ? restaurantEta : groceryEta
-  const [chosenPayment, setSelectedPayment] = useState('upi')
+  const [chosenPayment, setSelectedPayment] = useState(ONLINE_PAUSED ? 'cod' : 'upi')
   const [placing, setPlacing] = useState(false)
   const [placed, setPlaced] = useState(false)
   const [orderId, setOrderId] = useState<string | null>(null)
