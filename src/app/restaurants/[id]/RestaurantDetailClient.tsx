@@ -285,7 +285,7 @@ export default function RestaurantDetailClient() {
               {filteredMenu.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-[#E5E7EB] py-16 text-center">
                   <p className="text-[14px] font-medium text-[#374151]">
-                    {menu.length === 0 ? 'This restaurant hasn’t added any menu items yet.' : 'No items match your search.'}
+                    {menu.length === 0 ? (restaurant.is_open ? 'This restaurant hasn’t added any menu items yet.' : 'Currently unavailable. The menu will be available from tomorrow.') : 'No items match your search.'}
                   </p>
                 </div>
               ) : (
