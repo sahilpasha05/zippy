@@ -21,6 +21,8 @@ export type CityConfig = {
   // ISO time until which online (Cashfree) payment is switched off: customers pay the delivery partner
   // by UPI or cash on arrival instead. null = online payment normal.
   onlinePausedUntil: string | null
+  // Flat delivery fee when the customer's live location isn't used (typed address / no coordinates). null = the zone's own fee.
+  noLocationFee: number | null
 }
 
 export function onlinePaymentPaused(c: { onlinePausedUntil: string | null }): boolean {
@@ -40,6 +42,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     fullOnlinePayment: false,
     launchAt: null,
     onlinePausedUntil: null,
+    noLocationFee: null,
   },
   kadur: {
     slug: 'kadur',
@@ -53,6 +56,7 @@ const CITIES: Record<CityConfig['slug'], CityConfig> = {
     fullOnlinePayment: true,
     launchAt: '2026-12-26T14:00:00+05:30',
     onlinePausedUntil: null, // was paused for 26 Dec while the Cashfree domain was being whitelisted
+    noLocationFee: 39,
   },
 }
 

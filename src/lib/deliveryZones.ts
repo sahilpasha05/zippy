@@ -1,5 +1,6 @@
 'use client'
 
+import { CITY } from '@/lib/city'
 import { create } from 'zustand'
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon'
 import { point } from '@turf/helpers'
@@ -105,7 +106,11 @@ function toRule(z: ZoneRow): ZoneRule {
 // The rule for a place with no coordinates (a typed address): the innermost zone's.
 export function defaultZoneRule(): ZoneRule {
   const { zones } = useDeliveryZones.getState()
-  if (zones && zones.length > 0) return toRule(zones[0])
+  if (zones && zones.length > 0) {
+    const rule = toRule(zones[0])
+    // No live location: one flat fee (set per city) instead of the innermost zone's fee and per-km charge.
+    return CITY.noLocationFee != null ? { ...rule, fee: CITY.noLocationFee, perKmFee: 0, note: null } : rule
+  }
   return { id: null, name: 'Standard', fee: LEGACY_FEES.core, minOrder: 0, codOnly: false, needsConfirmation: false, note: null, perKmFee: 0, freeKm: 2 }
 }
 
