@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { TrendingUp, ShoppingBag, Star, Clock, ArrowUp, ArrowDown, Eye, ChefHat, Truck, CheckCircle, XCircle, AlertCircle, Loader2 } from 'lucide-react'
 import RestaurantSidebar from '@/components/restaurant/RestaurantSidebar'
+import InstallDesktopCard from '@/components/restaurant/InstallDesktopCard'
 import { cn } from '@/lib/utils'
 import TimeAgo from '@/components/TimeAgo'
 
@@ -138,6 +139,7 @@ export default function SlugDashboard() {
         </div>
 
         <div className="p-6 space-y-6">
+          <InstallDesktopCard />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {stats.map(({ label, value, change, icon: Icon, color, bg }) => (
               <div key={label} className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-zippy-sm">
