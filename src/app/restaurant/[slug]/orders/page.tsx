@@ -45,7 +45,7 @@ type Order = {
   delivery_partner_id: string | null
   order_items: OrderItem[]
 }
-type Restaurant = { id: string; name: string; slug: string }
+type Restaurant = { id: string; name: string; slug: string; is_open?: boolean }
 type DeliveryPartner = { id: string; name: string; phone: string | null }
 
 function etaMinutes(placedAt: string, status: string) {
@@ -108,6 +108,22 @@ const SHOP_STAGES: { value: string; label: string }[] = [
 export default function SlugOrdersPage() {
   const { slug } = useParams<{ slug: string }>()
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null)
+  const [togglingOpen, setTogglingOpen] = useState(false)
+
+  // The restaurant switches itself ON (taking orders) or OFF (closed) from here, so it is reachable in the app and the Windows program too.
+  async function toggleOpen() {
+    if (!restaurant || togglingOpen) return
+    const desired = !restaurant.is_open
+    if (!desired && !window.confirm('Turn the restaurant OFF? Customers will see it as closed and cannot order.')) return
+    setTogglingOpen(true)
+    const { error } = await supabase.from('restaurants').update({ is_open: desired }).eq('id', restaurant.id)
+    if (error) alert(`Could not update: ${error.message}`)
+    else {
+      const { data } = await supabase.from('restaurants').select('is_open').eq('id', restaurant.id).single()
+      setRestaurant((r) => r ? { ...r, is_open: data?.is_open ?? desired } : r)
+    }
+    setTogglingOpen(false)
+  }
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('All')
@@ -160,7 +176,7 @@ export default function SlugOrdersPage() {
     async function init() {
       const { data: rest } = await supabase
         .from('restaurants')
-        .select('id, name, slug')
+        .select('id, name, slug, is_open')
         .eq('slug', slug)
         .single()
       if (!rest || cancelled) { setLoading(false); return }
@@ -305,6 +321,13 @@ export default function SlugOrdersPage() {
               </p>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button onClick={toggleOpen} disabled={togglingOpen || restaurant?.is_open === undefined}
+                title={restaurant?.is_open ? 'Restaurant is ON (taking orders) — click to turn OFF' : 'Restaurant is OFF (closed) — click to turn ON'}
+                className={cn('shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-[700] border transition-all disabled:opacity-60',
+                  restaurant?.is_open ? 'bg-[#16A34A] border-[#16A34A] text-white' : 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]')}>
+                <span className={cn('inline-block w-2 h-2 rounded-full', restaurant?.is_open ? 'bg-white' : 'bg-[#9CA3AF]')} />
+                {restaurant?.is_open ? 'ON · Open' : 'OFF · Closed'}
+              </button>
               <button
                 onClick={() => { unlockAudio(); if (soundOn) stopAlarm(); setSoundOn(!soundOn) }}
                 title={soundOn ? 'New-order alarm is ON — click to mute' : 'Alarm muted — click to enable'}
