@@ -18,6 +18,8 @@ export default function SiteFooter() {
             <Link href="/terms" className="hover:text-[#16A34A] transition-colors">Terms &amp; Conditions</Link>
             <Link href="/refunds" className="hover:text-[#16A34A] transition-colors">Refunds &amp; Cancellations</Link>
             <Link href="/contact" className="hover:text-[#16A34A] transition-colors">Contact Us</Link>
+            <Link href="/restaurantjoin" className="hover:text-[#16A34A] transition-colors">List your restaurant</Link>
+            <Link href="/deliveryjobs" className="hover:text-[#16A34A] transition-colors">Become a delivery partner</Link>
           </nav>
         </div>
 

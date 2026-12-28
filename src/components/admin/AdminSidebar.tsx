@@ -19,7 +19,7 @@ const NAV = [
   { href: '/admin/dairy',        label: 'Dairy & Eggs', icon: Milk },
   { href: '/admin/quick-add',    label: 'Quick Add',    icon: PlusCircle },
   { href: '/admin/orders',       label: 'All Orders',   icon: ShoppingBag },
-  { href: '/admin/auto',         label: 'Auto Rides',   icon: Car },
+  { href: '/admin/onboarding',   label: 'Onboarding requests', icon: Store },
   { href: '/admin/places',       label: 'Tarikere Places', icon: MapPin },
   { href: '/admin/tickets',      label: 'Support Tickets', icon: LifeBuoy },
   { href: '/admin/vouchers',     label: 'Vouchers',     icon: Ticket },
@@ -29,7 +29,6 @@ const NAV = [
   { href: '/admin/cashfree',     label: 'Cashfree Payments', icon: Landmark },
   { href: '/admin/savings',      label: 'Savings & Expenses', icon: PiggyBank },
   { href: '/admin/delivery',     label: 'Delivery Partners', icon: Bike },
-  { href: '/admin/delivery-enquiries', label: 'Delivery enquiries', icon: Bike },
   { href: '/admin/zones',        label: 'Delivery zones', icon: MapPinned },
   { href: '/admin/collections',  label: 'Delivery Collections', icon: HandCoins },
   { href: '/admin/grocery-partners', label: 'Grocery Partners', icon: Warehouse },
@@ -38,6 +37,7 @@ const NAV = [
   { href: '/admin/users',        label: 'Users',        icon: Users },
   { href: '/admin/analytics',    label: 'Analytics',    icon: BarChart3 },
   { href: '/admin/health',      label: 'System Health', icon: Activity },
+  { href: '/admin/auto',         label: 'Auto Rides',   icon: Car },
   { href: '/admin/settings',     label: 'Settings',     icon: Settings },
 ]
 
